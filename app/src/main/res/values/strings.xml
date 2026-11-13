@@ -22,6 +22,9 @@
     <string name="menu_hide">Hide</string>
     <string name="menu_info">App info</string>
     <string name="hidden_hint">Hidden. To bring it back: launcher settings → Hidden apps</string>
+    <string name="pin_enter">Enter the PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_wait">Too many attempts. Try again in half a minute</string>
     <string name="cant_open">Unable to open</string>
 
     <!-- Status line -->

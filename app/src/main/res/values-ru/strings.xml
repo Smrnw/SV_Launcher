@@ -20,6 +20,9 @@
     <string name="menu_hide">Скрыть</string>
     <string name="menu_info">О приложении</string>
     <string name="hidden_hint">Скрыто. Вернуть: настройки лаунчера → Скрытые приложения</string>
+    <string name="pin_enter">Введите PIN-код</string>
+    <string name="pin_wrong">Неверный PIN-код</string>
+    <string name="pin_wait">Слишком много попыток. Повторите через полминуты</string>
     <string name="cant_open">Не удалось открыть</string>
 
     <!-- Строка состояния -->
