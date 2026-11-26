@@ -51,8 +51,15 @@ public final class HomeService extends AccessibilityService {
 
     /** "package/class" of every other home screen activity on the device. */
     private final HashSet<String> stockHomes = new HashSet<>();
-    /** Stock launcher packages: their windows are the only events this service gets. */
+    /** Packages with a home screen: their windows are the only events this service gets. */
     private final HashSet<String> stockPackages = new HashSet<>();
+    /**
+     * Of those, the real launchers. A system app may also carry a fallback home
+     * screen with a negative priority (TV settings has FallbackHome, shown only
+     * while the device starts). Such an app is not a launcher: only that one screen
+     * is replaced, its other windows (Wi-Fi, pairing remotes, ...) are left alone.
+     */
+    private final HashSet<String> launcherPackages = new HashSet<>();
     /** Whether "package/class" is an activity of its package; class names are few, so cached. */
     private final HashMap<String, Boolean> isActivity = new HashMap<>();
     private long lastGoHome;
@@ -73,6 +80,7 @@ public final class HomeService extends AccessibilityService {
     protected void onServiceConnected() {
         stockHomes.clear();
         stockPackages.clear();
+        launcherPackages.clear();
         isActivity.clear();
         try {
             List<ResolveInfo> homes = getPackageManager().queryIntentActivities(
@@ -82,6 +90,7 @@ public final class HomeService extends AccessibilityService {
                 if (ai == null || ai.packageName.equals(getPackageName())) continue;
                 stockHomes.add(ai.packageName + '/' + ai.name);
                 stockPackages.add(ai.packageName);
+                if (ri.priority >= 0) launcherPackages.add(ai.packageName);
             }
         } catch (RuntimeException ignored) {
             // Without the list the Home key still works; only the watching is lost.
@@ -164,6 +173,8 @@ public final class HomeService extends AccessibilityService {
         boolean replace;
         if (stockHomes.contains(pkg + '/' + cls)) {
             replace = true;                      // the stock home screen itself
+        } else if (!launcherPackages.contains(pkg)) {
+            replace = false;                     // a settings app, not a launcher
         } else if (SystemClock.elapsedRealtime() < BOOT_GRACE_MS) {
             // While the TV is starting, the stock launcher goes through splash and
             // loading windows; whichever of them is shown, it is not wanted.
