@@ -139,6 +139,9 @@
     <string name="nav_sound_title">Navigation sound</string>
     <string name="nav_sound_on">On</string>
     <string name="nav_sound_off">Off</string>
+    <string name="cleaner_title">SV Cleaner next to the date</string>
+    <string name="cleaner_on">Shown</string>
+    <string name="cleaner_off">Hidden</string>
     <string name="hidden_title">Hidden apps</string>
     <string name="hidden_summary">Hidden: %d</string>
     <string name="hidden_dialog_title">Uncheck to show again</string>

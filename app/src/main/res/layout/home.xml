@@ -16,15 +16,56 @@
         android:layout_marginTop="26dp"
         android:orientation="vertical">
 
-        <TextClock
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:format12Hour="EEEE, d MMMM"
-            android:format24Hour="EEEE, d MMMM"
-            android:shadowColor="#80000000"
-            android:shadowRadius="6"
-            android:textColor="@color/text_dim"
-            android:textSize="15sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE, d MMMM"
+                android:format24Hour="EEEE, d MMMM"
+                android:shadowColor="#80000000"
+                android:shadowRadius="6"
+                android:textColor="@color/text_dim"
+                android:textSize="15sp" />
+
+            <!-- State of SV Cleaner, when it is installed: a coloured dot and one
+                 word on a matte plate; opens SV Cleaner. See CleanerStatus. -->
+            <LinearLayout
+                android:id="@+id/cleaner_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:background="@drawable/status_chip"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:visibility="gone">
+
+                <View
+                    android:id="@+id/cleaner_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="7dp" />
+
+                <TextView
+                    android:id="@+id/cleaner_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:duplicateParentState="true"
+                    android:singleLine="true"
+                    android:textColor="@color/row_content"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- Optional system indicators, see SystemStats. -->
         <TextView

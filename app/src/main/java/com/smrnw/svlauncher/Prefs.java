@@ -50,6 +50,7 @@ final class Prefs {
     private static final String KEY_CLOUD_PICTURE = "cloud_picture";
     private static final String KEY_STATS = "stats";
     private static final String KEY_NAV_SOUND = "nav_sound";
+    private static final String KEY_CLEANER_STATUS = "cleaner_status";
     private static final String KEY_JUNK_CHECKED = "junk_checked";
     // Not part of a backup: on another TV the wizard has to run again, the
     // accessibility service is not enabled there yet.
@@ -63,7 +64,7 @@ final class Prefs {
             KEY_PINNED, KEY_HIDDEN, KEY_RECENT, KEY_SHOW_RECENT, KEY_LABELS, KEY_FOLDERS,
             KEY_LAUNCHES, KEY_LOCKED, KEY_SORT, KEY_COLUMNS, KEY_WALLPAPER,
             KEY_WALLPAPER_INTERVAL, KEY_WALLPAPER_DIM, KEY_CLOUD_THEME, KEY_CLOUD_PICTURE,
-            KEY_STATS, KEY_NAV_SOUND,
+            KEY_STATS, KEY_NAV_SOUND, KEY_CLEANER_STATUS,
             KEY_JUNK_CHECKED));
 
     /**
@@ -274,6 +275,15 @@ final class Prefs {
 
     static void setNavSound(Context context, boolean on) {
         putBoolean(context, KEY_NAV_SOUND, on);
+    }
+
+    /** SV Cleaner's state next to the date, if SV Cleaner is installed. */
+    static boolean cleanerStatus(Context context) {
+        return sp(context).getBoolean(KEY_CLEANER_STATUS, true);
+    }
+
+    static void setCleanerStatus(Context context, boolean on) {
+        putBoolean(context, KEY_CLEANER_STATUS, on);
     }
 
     // ---------------------------------------------------------------------- pin

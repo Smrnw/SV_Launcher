@@ -545,6 +545,14 @@ public final class SettingsActivity extends Activity {
                     Prefs.setNavSound(this, !Prefs.navSound(this));
                     refresh();
                 });
+        // Only once SV Cleaner is on the TV: there is nothing to show without it.
+        if (CleanerStatus.installed(this)) {
+            addRow(R.string.cleaner_title,
+                    getText(Prefs.cleanerStatus(this) ? R.string.cleaner_on : R.string.cleaner_off), v -> {
+                        Prefs.setCleanerStatus(this, !Prefs.cleanerStatus(this));
+                        refresh();
+                    });
+        }
     }
 
     private void buildApps() {

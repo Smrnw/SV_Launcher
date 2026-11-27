@@ -35,6 +35,8 @@
 
     <!-- Package visibility (Android 11+): launchable apps and other home screens. -->
     <queries>
+        <!-- SV Cleaner: its status provider for the line next to the date. -->
+        <package android:name="com.smrnw.svcleaner" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

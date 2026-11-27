@@ -122,6 +122,7 @@ public final class HomeActivity extends Activity implements
     private TextView statsView;
     private SystemStats stats;
     private int statsMask;
+    private CleanerStatus cleanerStatus;
     private boolean navSound;
     /** The grid cell that currently wears the focus look, if any. */
     private View focusedCell;
@@ -242,6 +243,7 @@ public final class HomeActivity extends Activity implements
         wallpaper = findViewById(R.id.wallpaper);
         statsView = findViewById(R.id.stats);
         stats = new SystemStats(this);
+        cleanerStatus = new CleanerStatus(this, findViewById(R.id.cleaner_chip));
 
         favoritesPanel = findViewById(R.id.favorites);
         favoritesRow = findViewById(R.id.favorites_row);
@@ -333,6 +335,9 @@ public final class HomeActivity extends Activity implements
     @Override
     protected void onResume() {
         super.onResume();
+        // Favorites whose card went missing (see onTrimMemory) are drawn again;
+        // the ones still in the cache cost nothing.
+        favoritesScroll.post(this::loadVisibleFavoriteCards);
         if (prefsRevision == Prefs.revision) return;
         readPrefs();
         rebuild(null);
@@ -364,6 +369,8 @@ public final class HomeActivity extends Activity implements
             Worker.bg(stats::reset);
             Worker.MAIN.post(statsTick);
         }
+
+        cleanerStatus.setEnabled(started && Prefs.cleanerStatus(this));
     }
 
     @Override
@@ -374,6 +381,7 @@ public final class HomeActivity extends Activity implements
         Worker.MAIN.removeCallbacks(wallpaperTick);
         Worker.MAIN.removeCallbacks(syncTick);
         Worker.MAIN.removeCallbacks(statsTick);
+        cleanerStatus.setEnabled(false);
     }
 
     @Override
@@ -415,6 +423,14 @@ public final class HomeActivity extends Activity implements
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        if (started) {
+            // Back on screen already, but the system still counted the process as
+            // hidden: this happens when apps are closed in bulk (SV Cleaner) just as
+            // the user returns home. Blanking now would leave empty favorites until
+            // the next return, so only the cache goes.
+            if (level >= TRIM_MEMORY_RUNNING_LOW) cards.evictAll();
+            return;
+        }
         if (level >= TRIM_MEMORY_UI_HIDDEN) {
             wallpaper.clear();
             wallpaperPath = null;
@@ -818,7 +834,11 @@ public final class HomeActivity extends Activity implements
     private void updateTopButtons() {
         boolean any = !physicalInputs().isEmpty();
         inputsButton.setVisibility(any ? View.VISIBLE : View.GONE);
-        settingsButton.setNextFocusLeftId(any ? R.id.input_sources : View.NO_ID);
+        // Left of the buttons is SV Cleaner's status plate; while it is hidden the
+        // system just skips the link.
+        settingsButton.setNextFocusLeftId(any ? R.id.input_sources : R.id.cleaner_chip);
+        inputsButton.setNextFocusLeftId(R.id.cleaner_chip);
+        findViewById(R.id.cleaner_chip).setNextFocusRightId(any ? R.id.input_sources : R.id.settings);
         grid.setNextFocusUpId(!favorites.isEmpty() ? View.NO_ID
                 : any ? R.id.input_sources : R.id.settings);
     }
