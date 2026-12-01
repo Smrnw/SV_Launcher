@@ -33,7 +33,6 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.GridView;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -115,7 +114,7 @@ public final class HomeActivity extends Activity implements
     private View favoritesPanel;
     private LinearLayout favoritesRow;
     private View favoritesEmpty;
-    private HorizontalScrollView favoritesScroll;
+    private WatchableHorizontalScrollView favoritesScroll;
     private View inputsButton;
     private View settingsButton;
     private GridView grid;
@@ -249,8 +248,7 @@ public final class HomeActivity extends Activity implements
         favoritesRow = findViewById(R.id.favorites_row);
         favoritesEmpty = findViewById(R.id.favorites_empty);
         favoritesScroll = findViewById(R.id.favorites_scroll);
-        ((WatchableHorizontalScrollView) favoritesScroll).setScrollListener(
-                this::loadVisibleFavoriteCards);
+        favoritesScroll.setViewportListener(this::loadVisibleFavoriteCards);
         // The panel keeps its height when empty: one card plus its label.
         findViewById(R.id.favorites_scroll).setMinimumHeight(
                 cardH + getResources().getDimensionPixelSize(R.dimen.favorites_label_space));
@@ -303,7 +301,6 @@ public final class HomeActivity extends Activity implements
         if (cardsDropped) {
             cardsDropped = false;
             adapter.notifyDataSetChanged();
-            loadVisibleFavoriteCards();
         }
         // Settings may have changed something, and an app launched from here has
         // moved to the front of the recent list.
@@ -335,9 +332,7 @@ public final class HomeActivity extends Activity implements
     @Override
     protected void onResume() {
         super.onResume();
-        // Favorites whose card went missing (see onTrimMemory) are drawn again;
-        // the ones still in the cache cost nothing.
-        favoritesScroll.post(this::loadVisibleFavoriteCards);
+        loadVisibleFavoriteCards();
         if (prefsRevision == Prefs.revision) return;
         readPrefs();
         rebuild(null);
@@ -345,6 +340,13 @@ public final class HomeActivity extends Activity implements
         // Keeps the picture if it still belongs to the selected source.
         loadWallpaper(true);
         Wallpapers.sync(this, false);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Some TVs return focus after standby without restarting the activity.
+        if (hasFocus) loadVisibleFavoriteCards();
     }
 
     /**
@@ -665,7 +667,6 @@ public final class HomeActivity extends Activity implements
             h.entry = entry;
             item.setTag(h);
             h.label.setText(labelOf(entry));
-            h.card.setImageBitmap(cards.get(entry.pkg));
 
             item.setId(View.generateViewId());
             item.setFocusable(true);
@@ -683,27 +684,31 @@ public final class HomeActivity extends Activity implements
             if (i == n - 1) item.setNextFocusRightId(item.getId());
             favoritesRow.addView(item, params);
         }
-        favoritesScroll.post(this::loadVisibleFavoriteCards);
         if (inputsButton != null) updateTopButtons();
     }
 
     /** Decode only favorite cards that can currently be seen on screen. */
     private void loadVisibleFavoriteCards() {
-        if (favoritesScroll == null || favoritesRow == null) return;
-        int left = favoritesScroll.getScrollX();
-        int right = left + favoritesScroll.getWidth();
+        if (!started || destroyed || favoritesScroll.getWidth() == 0) return;
         for (int i = 0; i < favoritesRow.getChildCount(); i++) {
             View item = favoritesRow.getChildAt(i);
             Holder holder = (Holder) item.getTag();
-            boolean visible = item.getRight() >= left && item.getLeft() <= right;
-            if (!visible) {
-                holder.card.setImageDrawable(null);
-                continue;
+            if (!favoriteIsVisible(item)) {
+                if (holder.card.getDrawable() != null) holder.card.setImageDrawable(null);
+            } else if (holder.card.getDrawable() == null) {
+                Bitmap bitmap = cards.get(holder.entry.pkg);
+                if (bitmap != null) holder.card.setImageBitmap(bitmap);
+                else requestCard(holder.entry);
             }
-            Bitmap bitmap = cards.get(holder.entry.pkg);
-            holder.card.setImageBitmap(bitmap);
-            if (bitmap == null) requestCard(holder.entry);
         }
+    }
+
+    private boolean favoriteIsVisible(View item) {
+        int left = favoritesScroll.getScrollX();
+        int right = left + favoritesScroll.getWidth();
+        int rowLeft = favoritesRow.getLeft();
+        return item.getWidth() > 0 && rowLeft + item.getRight() > left
+                && rowLeft + item.getLeft() < right;
     }
 
     private void focusOn(String pkg) {
@@ -746,7 +751,7 @@ public final class HomeActivity extends Activity implements
                     return;
                 }
                 cards.put(entry.pkg, bitmap);
-                showCard(favoritesRow, entry, bitmap);
+                if (started) showCard(favoritesRow, entry, bitmap);
                 showCard(grid, entry, bitmap);
             });
         });
@@ -757,17 +762,14 @@ public final class HomeActivity extends Activity implements
      * app can be on screen twice, among the recent ones and in the full list.
      * Favorites scrolled out of sight stay empty to save memory.
      */
-    private static void showCard(ViewGroup parent, Apps.Entry entry, Bitmap bitmap) {
-        boolean favorites = parent.getId() == R.id.favorites_row;
-        HorizontalScrollView scroll = favorites && parent.getParent() instanceof HorizontalScrollView
-                ? (HorizontalScrollView) parent.getParent() : null;
-        int visibleLeft = scroll != null ? scroll.getScrollX() : 0;
-        int visibleRight = scroll != null ? visibleLeft + scroll.getWidth() : Integer.MAX_VALUE;
+    private void showCard(ViewGroup parent, Apps.Entry entry, Bitmap bitmap) {
+        boolean favorites = parent == favoritesRow;
         for (int i = 0, n = parent.getChildCount(); i < n; i++) {
             View item = parent.getChildAt(i);
-            Holder h = (Holder) parent.getChildAt(i).getTag();
-            if (h != null && h.entry == entry
-                    && (!favorites || (item.getRight() >= visibleLeft && item.getLeft() <= visibleRight))) {
+            Holder h = (Holder) item.getTag();
+            // A package scan can replace the Entry while its bitmap is rendering.
+            if (h != null && h.entry != null && entry.pkg.equals(h.entry.pkg)
+                    && entry.cls.equals(h.entry.cls) && (!favorites || favoriteIsVisible(item))) {
                 h.card.setImageBitmap(bitmap);
             }
         }

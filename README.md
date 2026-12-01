@@ -25,15 +25,21 @@
 
 Проект новый и активно дорабатывается: поведение, внешний вид и состав функций будут меняться от версии к версии.
 
-![Домашний экран](docs/screenshots/v1.1.1/home.jpg)
+![Домашний экран](docs/screenshots/v1.2.0/home.jpg)
 
-![Источники сигнала](docs/screenshots/v1.1.1/signal-sources.jpg)
+![Источники сигнала](docs/screenshots/v1.2.0/signal-sources.jpg)
 
 | Настройки | Начальная настройка |
 | --- | --- |
-| ![Настройки лаунчера](docs/screenshots/v1.1.1/settings.jpg) | ![Мастер первого запуска](docs/screenshots/v1.1.1/setup.jpg) |
+| ![Настройки лаунчера](docs/screenshots/v1.2.0/settings.jpg) | ![Мастер первого запуска](docs/screenshots/v1.2.0/setup.jpg) |
 
 Скриншоты сняты на телевизоре Xiaomi Mi TV (Android TV 11, 1280×720).
+
+## Что нового в версии 1.2
+
+- **Статус SV Cleaner.** Если установлен SV Cleaner с поддержкой интеграции, рядом с датой появляется его статус. Нажмите на него, чтобы открыть SV Cleaner. Индикатор можно отключить в разделе «Настройки лаунчера → Главный экран».
+- **Избранное.** Иконки снова загружаются после включения или пробуждения телевизора.
+- **Настройки телевизора.** В обновление вошло исправление 1.1.1 для экранов, которые закрывались сразу после открытия, включая «Bluetooth и пульты».
 
 ## Что нового в версии 1.1
 
@@ -203,7 +209,7 @@ adb shell pm grant com.smrnw.svlauncher android.permission.WRITE_SECURE_SETTINGS
 
 ### Вручную
 
-1. Скачайте файл `SV-Launcher-v1.1.1.apk` со страницы [последнего релиза](https://github.com/Smrnw/SV_Launcher/releases/latest) или соберите APK сами (см. раздел «Сборка»).
+1. Скачайте файл `SV-Launcher-v1.2.0.apk` со страницы [последнего релиза](https://github.com/Smrnw/SV_Launcher/releases/latest) или соберите APK сами (см. раздел «Сборка»).
 2. Установите его на приставку или телевизор любым удобным способом:
    - через ADB:
 
@@ -212,7 +218,7 @@ adb shell pm grant com.smrnw.svlauncher android.permission.WRITE_SECURE_SETTINGS
      ```
 
      ```bash
-     adb install -r SV-Launcher-v1.1.1.apk
+     adb install -r SV-Launcher-v1.2.0.apk
      ```
 
    - либо скопируйте APK на устройство (флешка, сетевой диск, приложение для передачи файлов) и откройте его файловым менеджером, разрешив установку из неизвестных источников.
