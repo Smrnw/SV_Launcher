@@ -14,7 +14,7 @@ import android.widget.Toast;
  * line shows. Every step can be skipped, and the wizard can be run again from the
  * launcher settings.
  */
-public final class SetupActivity extends Activity {
+public final class SetupActivity extends NightActivity {
 
     private static final int STEP_WELCOME = 0;
     private static final int STEP_DEFAULT = 1;

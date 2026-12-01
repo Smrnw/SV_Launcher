@@ -39,12 +39,13 @@ import java.util.Locale;
  * topic opens its own page, Back returns to the list. Every row is a short title
  * with a one-line state under it; pages are simply rebuilt after each change.
  */
-public final class SettingsActivity extends Activity {
+public final class SettingsActivity extends NightActivity {
 
     private static final int REQUEST_PICK_IMAGES = 1;
     private static final int REQUEST_HOME_ROLE = 2;
     private static final int REQUEST_READ_IMAGES = 3;
 
+    private static final int PAGE_NIGHT = 5;
     private static final int PAGE_MAIN = 0;
     private static final int PAGE_DEFAULT = 1;
     private static final int PAGE_WALLPAPER = 2;
@@ -165,6 +166,9 @@ public final class SettingsActivity extends Activity {
         systemButton.setVisibility(main ? View.VISIBLE : View.GONE);
         if (!main) brand.setText(R.string.app_name);
         switch (page) {
+            case PAGE_NIGHT:
+                buildNight();
+                break;
             case PAGE_DEFAULT:
                 buildDefault();
                 break;
@@ -300,10 +304,64 @@ public final class SettingsActivity extends Activity {
                     });
                     refresh();
                 }));
+        launcher.add(makeTile(R.drawable.ic_night, getText(R.string.night_title),
+                null, v -> openPage(PAGE_NIGHT)));
         addTileLines(launcher, gap);
     }
 
-    /** Time in large type where the app name stands on other pages, the date under it. */
+    private void buildNight() {
+        NightMode mode = NightMode.get(this);
+        title.setText(R.string.night_title);
+        addRow(0, R.string.night_level, mode.level() + "%", false, v -> {
+            String[] levels = new String[20];
+            for (int i = 0; i < levels.length; i++) levels[i] = (5 * (i + 1)) + "%";
+            new AlertDialog.Builder(this).setTitle(R.string.night_level)
+                    .setSingleChoiceItems(levels, mode.level() / 5 - 1, (dialog, index) -> {
+                        mode.setValue(NightMode.LEVEL, 5 * (index + 1));
+                        dialog.dismiss();
+                        refresh();
+                    }).show();
+        });
+        addRow(0, R.string.night_schedule, getText(mode.scheduled() ? R.string.night_on : R.string.night_off),
+                false, v -> { mode.setScheduled(!mode.scheduled()); refresh(); });
+        addNightTime(R.string.night_from, NightMode.FROM);
+        addNightTime(R.string.night_until, NightMode.UNTIL);
+        if (android.os.Build.VERSION.SDK_INT >= 22 && !DefaultLauncher.serviceEnabled(this)) {
+            addRow(R.drawable.ic_accessibility, R.string.night_all_apps, getText(R.string.night_service),
+                    true, v -> DefaultLauncher.openServiceSettings(this));
+        }
+    }
+
+    private void addNightTime(int label, String key) {
+        NightMode mode = NightMode.get(this);
+        int minutes = mode.time(key);
+        String value = String.format(Locale.getDefault(), "%02d:%02d", minutes / 60, minutes % 60);
+        addRow(0, label, value, false, v -> chooseTimePart(R.string.night_hour, 24, minutes / 60,
+                hour -> chooseTimePart(R.string.night_minute, 60, minutes % 60, minute -> {
+                    int chosen = hour * 60 + minute;
+                    String other = NightMode.FROM.equals(key) ? NightMode.UNTIL : NightMode.FROM;
+                    if (mode.time(other) == chosen) {
+                        Toast.makeText(this, R.string.night_equal, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    mode.setValue(key, chosen);
+                    refresh();
+                })));
+    }
+
+    private interface TimeChoice { void select(int value); }
+
+    // TV remotes can navigate a list one minute at a time, including on older firmware.
+    private void chooseTimePart(int titleId, int count, int current, TimeChoice choice) {
+        String[] values = new String[count];
+        for (int i = 0; i < count; i++) values[i] = String.format(Locale.getDefault(), "%02d", i);
+        new AlertDialog.Builder(this).setTitle(titleId)
+                .setSingleChoiceItems(values, current, (dialog, index) -> {
+                    dialog.dismiss();
+                    choice.select(index);
+                }).show();
+    }
+
     private void showClock() {
         Date now = new Date();
         brand.setText(DateFormat.getTimeFormat(this).format(now));

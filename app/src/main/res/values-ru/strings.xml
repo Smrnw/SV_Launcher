@@ -193,4 +193,18 @@ adb shell appops set com.smrnw.svlauncher REQUEST_INSTALL_PACKAGES allow</string
     <string name="update_error_install">Система не установила обновление</string>
 
     <string name="a11y_description">Открывает SV Launcher вместо стандартного рабочего стола по нажатию кнопки «Домой». Служба реагирует только на кнопку «Домой» и на появление стандартного лаунчера на экране. Она не читает содержимое экрана и не собирает никаких данных.</string>
+    <string name="night_title">Ночной режим</string>
+    <string name="night_turn_on">Включить ночной режим</string>
+    <string name="night_turn_off">Выключить ночной режим</string>
+    <string name="night_level">Яркость ночью</string>
+    <string name="night_schedule">По расписанию</string>
+    <string name="night_on">Включено</string>
+    <string name="night_off">Выключено</string>
+    <string name="night_from">Начало</string>
+    <string name="night_until">Окончание</string>
+    <string name="night_all_apps">Во всех приложениях</string>
+    <string name="night_service">Включите службу кнопки «Домой»</string>
+    <string name="night_equal">Укажите разное время начала и окончания</string>
+    <string name="night_hour">Часы</string>
+    <string name="night_minute">Минуты</string>
 </resources>

@@ -197,4 +197,18 @@ adb shell appops set com.smrnw.svlauncher REQUEST_INSTALL_PACKAGES allow</string
     <string name="update_error_install">The system did not install the update</string>
 
     <string name="a11y_description">Opens SV Launcher instead of the stock home screen when you press Home. The service only reacts to the Home button and to the stock launcher appearing on screen. It does not read screen content and does not collect any data.</string>
+    <string name="night_title">Night mode</string>
+    <string name="night_turn_on">Turn night mode on</string>
+    <string name="night_turn_off">Turn night mode off</string>
+    <string name="night_level">Night brightness</string>
+    <string name="night_schedule">Schedule</string>
+    <string name="night_on">On</string>
+    <string name="night_off">Off</string>
+    <string name="night_from">Start</string>
+    <string name="night_until">End</string>
+    <string name="night_all_apps">In all apps</string>
+    <string name="night_service">Enable the Home button service</string>
+    <string name="night_equal">Choose different start and end times</string>
+    <string name="night_hour">Hour</string>
+    <string name="night_minute">Minute</string>
 </resources>

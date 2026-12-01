@@ -78,6 +78,7 @@ public final class HomeService extends AccessibilityService {
 
     @Override
     protected void onServiceConnected() {
+        NightMode.get(this).bind(this);
         stockHomes.clear();
         stockPackages.clear();
         launcherPackages.clear();
@@ -213,6 +214,11 @@ public final class HomeService extends AccessibilityService {
 
     @Override
     public void onInterrupt() {
+    }
+
+    @Override public void onDestroy() {
+        NightMode.get(this).bind(null);
+        super.onDestroy();
     }
 
     private void goHome() {

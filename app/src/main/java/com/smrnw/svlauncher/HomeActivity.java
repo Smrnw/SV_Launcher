@@ -49,7 +49,7 @@ import java.util.Locale;
  * The home screen: wallpaper, clock, status line, a row of favorites on its own
  * panel and, below it, the grid with recently used apps and everything else.
  */
-public final class HomeActivity extends Activity implements
+public final class HomeActivity extends NightActivity implements
         AdapterView.OnItemClickListener,
         AdapterView.OnItemLongClickListener,
         AdapterView.OnItemSelectedListener,
@@ -275,6 +275,7 @@ public final class HomeActivity extends Activity implements
                 v -> startActivity(new Intent(this, SettingsActivity.class)));
         inputsButton = findViewById(R.id.input_sources);
         settingsButton = findViewById(R.id.settings);
+        findViewById(R.id.night_toggle).setOnClickListener(v -> NightMode.get(this).toggle());
         inputsButton.setOnClickListener(v -> showInputSources());
 
         IntentFilter filter = new IntentFilter();
@@ -828,6 +829,12 @@ public final class HomeActivity extends Activity implements
                 update ? R.drawable.ic_settings_update : R.drawable.ic_settings);
     }
 
+    @Override void nightChanged(boolean active) {
+        ImageView moon = findViewById(R.id.night_toggle);
+        moon.setColorFilter(active ? 0xffffce70 : 0xffffffff);
+        moon.setContentDescription(getString(active ? R.string.night_turn_off : R.string.night_turn_on));
+    }
+
     /**
      * Shows the inputs button only on TVs that have inputs, and keeps the focus
      * route sane: from the grid's top row up goes to the favorites when there are
@@ -838,9 +845,12 @@ public final class HomeActivity extends Activity implements
         inputsButton.setVisibility(any ? View.VISIBLE : View.GONE);
         // Left of the buttons is SV Cleaner's status plate; while it is hidden the
         // system just skips the link.
-        settingsButton.setNextFocusLeftId(any ? R.id.input_sources : R.id.cleaner_chip);
-        inputsButton.setNextFocusLeftId(R.id.cleaner_chip);
-        findViewById(R.id.cleaner_chip).setNextFocusRightId(any ? R.id.input_sources : R.id.settings);
+        settingsButton.setNextFocusLeftId(any ? R.id.input_sources : R.id.night_toggle);
+        inputsButton.setNextFocusLeftId(R.id.night_toggle);
+        View moon = findViewById(R.id.night_toggle);
+        moon.setNextFocusLeftId(R.id.cleaner_chip);
+        moon.setNextFocusRightId(any ? R.id.input_sources : R.id.settings);
+        findViewById(R.id.cleaner_chip).setNextFocusRightId(R.id.night_toggle);
         grid.setNextFocusUpId(!favorites.isEmpty() ? View.NO_ID
                 : any ? R.id.input_sources : R.id.settings);
     }

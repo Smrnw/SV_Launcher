@@ -102,6 +102,18 @@
             android:textSize="26sp" />
 
         <ImageView
+            android:id="@+id/night_toggle"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/round_focus"
+            android:clickable="true"
+            android:contentDescription="@string/night_title"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_night" />
+
+        <ImageView
             android:id="@+id/input_sources"
             android:layout_width="36dp"
             android:layout_height="36dp"
